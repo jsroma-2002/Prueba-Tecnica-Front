@@ -1,0 +1,125 @@
+<form class="exchange-form" [formGroup]="form" (ngSubmit)="onSubmit()">
+  @if (errorMessage()) {
+    <div class="exchange-form__alert" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button
+        class="exchange-form__alert-close"
+        type="button"
+        (click)="dismissError()"
+        aria-label="Cerrar"
+      >
+        &#x2715;
+      </button>
+    </div>
+  }
+
+  <div class="exchange-form__field">
+    <label class="exchange-form__label" for="monedaOrigen">Moneda Origen</label>
+    <select class="exchange-form__select" id="monedaOrigen" formControlName="monedaOrigen">
+      @for (c of currencies; track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+    @if (form.get('monedaOrigen')?.invalid && form.get('monedaOrigen')?.touched) {
+      <span class="exchange-form__error">Seleccione una moneda.</span>
+    }
+  </div>
+
+  <div class="exchange-form__field">
+    <label class="exchange-form__label" for="monedaDestino">Moneda Destino</label>
+    <select class="exchange-form__select" id="monedaDestino" formControlName="monedaDestino">
+      @for (c of currencies; track c) {
+        <option [value]="c">{{ c }}</option>
+      }
+    </select>
+    @if (form.get('monedaDestino')?.invalid && form.get('monedaDestino')?.touched) {
+      <span class="exchange-form__error">Seleccione una moneda.</span>
+    }
+  </div>
+
+  <div class="exchange-form__field">
+    <label class="exchange-form__label" for="montoOrigen">Monto</label>
+    <input
+      class="exchange-form__input"
+      id="montoOrigen"
+      type="number"
+      formControlName="montoOrigen"
+      placeholder="0.00"
+      min="0.01"
+      step="0.01"
+    />
+    @if (form.get('montoOrigen')?.invalid && form.get('montoOrigen')?.touched) {
+      @if (form.get('montoOrigen')?.errors?.['required']) {
+        <span class="exchange-form__error">El monto es requerido.</span>
+      } @else if (form.get('montoOrigen')?.errors?.['min']) {
+        <span class="exchange-form__error">El monto debe ser mayor a 0.</span>
+      }
+    }
+  </div>
+
+  <div class="exchange-form__field">
+    <label class="exchange-form__label" for="tipoCambio">Tipo de Cambio</label>
+    <input
+      class="exchange-form__input"
+      id="tipoCambio"
+      type="number"
+      formControlName="tipoCambio"
+      placeholder="0.00"
+      min="0.01"
+      step="0.01"
+    />
+    @if (form.get('tipoCambio')?.invalid && form.get('tipoCambio')?.touched) {
+      @if (form.get('tipoCambio')?.errors?.['required']) {
+        <span class="exchange-form__error">El tipo de cambio es requerido.</span>
+      } @else if (form.get('tipoCambio')?.errors?.['min']) {
+        <span class="exchange-form__error">El tipo de cambio debe ser mayor a 0.</span>
+      }
+    }
+  </div>
+
+  <div class="exchange-form__summary"><strong>Monto Destino:</strong> {{ newAmmount() || 0 }}</div>
+
+  <button class="exchange-form__submit" type="submit">Enviar</button>
+</form>
+
+<table class="operations-table">
+  <thead>
+    <tr class="operations-table__row operations-table__row--header">
+      <th class="operations-table__cell operations-table__cell--header">ID</th>
+      <th class="operations-table__cell operations-table__cell--header">Moneda Origen</th>
+      <th class="operations-table__cell operations-table__cell--header">Moneda Destino</th>
+      <th class="operations-table__cell operations-table__cell--header">Monto Origen</th>
+      <th class="operations-table__cell operations-table__cell--header">Monto Destino</th>
+      <th class="operations-table__cell operations-table__cell--header">Tipo de Cambio</th>
+      <th class="operations-table__cell operations-table__cell--header">Fecha de Operación</th>
+      <th class="operations-table__cell operations-table__cell--header">Estado</th>
+      <th class="operations-table__cell operations-table__cell--header">Fecha de Creación</th>
+      <th class="operations-table__cell operations-table__cell--header">Deshabilitar</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (op of operations(); track op.id) {
+      <tr class="operations-table__row">
+        <td class="operations-table__cell">{{ op.id }}</td>
+        <td class="operations-table__cell">{{ op.monedaOrigen }}</td>
+        <td class="operations-table__cell">{{ op.monedaDestino }}</td>
+        <td class="operations-table__cell">{{ op.montoOrigen }}</td>
+        <td class="operations-table__cell">{{ op.montoDestino }}</td>
+        <td class="operations-table__cell">{{ op.tipoCambio }}</td>
+        <td class="operations-table__cell">{{ op.fechaOperacion }}</td>
+        <td class="operations-table__cell">{{ op.estado }}</td>
+        <td class="operations-table__cell">{{ op.createdAt }}</td>
+        <td class="operations-table__cell">
+          <button
+            class="operations-table__btn"
+            [class.operations-table__btn--disabled]="op.estado === 'ANULADA'"
+            (click)="disableOperation(op.id)"
+          >
+            Deshabilitar
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
